@@ -44,7 +44,7 @@ latest_posts:
 Hi! I am Haozhi Han (韩昊知), a Ph.D. student at the [School of Computer Science](https://cs.pku.edu.cn/), [Peking University](https://www.pku.edu.cn/), advised by [Prof. Yifeng Chen](https://cs.pku.edu.cn/info/1062/1606.htm) and [Assistant Prof. Kun Li](https://www.likun.tech/). 
 <!-- I am also a research intern at [Microsoft Research Asia](https://www.microsoft.com/en-us/research/lab/microsoft-research-asia/). -->
 
-🔬 My research advances Scientific AI, High-Performance Computing, and Agentic Systems, spanning machine learning methods, scalable scientific algorithms, and autonomous discovery.
+🔬 My research advances Scientific AI, High-Performance Computing, and Agentic Systems, spanning machine learning methods, scalable scientific algorithms, and autonomous discovery. I seek to expand the frontiers of computing, learning, and discovery.
 
 Don't just compute what is known.<br />
 *Discover what has never been known.*
