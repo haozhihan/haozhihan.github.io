@@ -206,8 +206,10 @@ def main():
         + '<div id="makoxc">\n{% raw %}'
         + body.strip("\n")
         + "\n{% endraw %}</div>\n\n"
-        + "<script src=\"{{ '/assets/makoxc/data.js' | relative_url }}\"></script>\n"
-        + "<script src=\"{{ '/assets/makoxc/main.js' | relative_url }}\"></script>\n"
+        # `defer`: the 500 KB of figure data must not hold up the rest of the page. Deferred
+        # scripts still run in order, after the page has been parsed, which is all main.js needs.
+        + "<script defer src=\"{{ '/assets/makoxc/data.js' | relative_url }}\"></script>\n"
+        + "<script defer src=\"{{ '/assets/makoxc/main.js' | relative_url }}\"></script>\n"
     )
     open(POST, "w", encoding="utf-8").write(post)
     for f in (POST, *(os.path.join(ASSETS, x) for x in sorted(os.listdir(ASSETS)))):

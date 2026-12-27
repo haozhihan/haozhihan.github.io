@@ -178,7 +178,12 @@
 </div>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
+  // Set up as soon as the post's content has been parsed (the layout calls this right after the
+  // content), not on DOMContentLoaded: that event also waits for every deferred script on the
+  // page, which on a slow connection can take many seconds.
+  window.blogBarInit = () => {
+    if (window.blogBarReady) return;
+    window.blogBarReady = true;
     const bar = document.getElementById('blog-bar');
     const navbar = document.getElementById('navbar');
     const brand = navbar && navbar.querySelector('.navbar-brand');
@@ -254,5 +259,6 @@
       { passive: true }
     );
     update();
-  });
+  };
+  document.addEventListener('DOMContentLoaded', window.blogBarInit);
 </script>
