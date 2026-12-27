@@ -1,10 +1,12 @@
 ---
-layout: post
+layout: blogpost
 title: "Compute What Is Known, Discover What Isn't"
 date: 2026-12-27
 description: "A first post, and a bet: computing, intelligence, and discovery are turning into one loop. This blog is my notebook for learning how to close it."
 cover: /assets/img/blog/compute-discover.jpg
 cover_alt: "An ordered grid of ink-blue tiles on the left comes apart into drifting tiles and flow lines that bend toward a large red disc on the right."
+logo: /assets/img/blog/compute-discover-logo.svg
+logo_alt: "Compute, discover"
 related_posts: false
 ---
 

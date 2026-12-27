@@ -1,0 +1,258 @@
+{% comment %}
+  The blog bar. See _layouts/blogpost.liquid.
+
+  There is one bar on a post: the site navbar. At the top of the page it shows the site name as
+  usual. Once the post's title has scrolled away, the site name gives way to the post's own logo
+  and a Contents button that names the section being read.
+
+  Front matter:
+    logo       image shown in place of the site name; without it the post title is shown as text
+    logo_alt   alt text for the logo (defaults to the post title)
+    accent     colour for the current section and hovers (defaults to the site accent)
+
+  A post can supply its own Contents entries from inside its content, otherwise they are built
+  from its h2 headings:
+    <template id="blog-bar-toc"> ... links ... </template>
+{% endcomment %}
+<style>
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+  }
+  /* The theme's navbar is slightly see-through, which lets the page show through it. */
+  #navbar {
+    opacity: 1;
+  }
+  .blog-bar {
+    --bar-accent: {{ page.accent | default: 'var(--global-theme-color)' }};
+    align-items: center;
+    display: none;
+    gap: 14px;
+    min-width: 0;
+  }
+  #navbar.is-reading .navbar-brand {
+    display: none;
+  }
+  #navbar.is-reading .blog-bar {
+    animation: blog-bar-in 0.25s ease both;
+    display: flex;
+  }
+  #navbar.was-reading .navbar-brand {
+    animation: blog-bar-in 0.25s ease both;
+  }
+  @keyframes blog-bar-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .blog-bar a {
+    text-decoration: none;
+  }
+  .blog-bar-logo {
+    align-items: center;
+    color: var(--global-text-color);
+    display: flex;
+    flex: none;
+    font-weight: 600;
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .blog-bar-logo img {
+    display: block;
+    height: 26px;
+    width: auto;
+  }
+  .blog-bar-toc {
+    font-size: 0.9rem;
+    min-width: 0;
+    position: relative;
+  }
+  .blog-bar-toc summary {
+    align-items: center;
+    background: var(--global-card-bg-color, #fff);
+    border: 1px solid var(--global-divider-color);
+    border-radius: 9px;
+    color: var(--global-text-color);
+    cursor: pointer;
+    display: flex;
+    font-weight: 500;
+    gap: 8px;
+    list-style: none;
+    padding: 4px 12px;
+  }
+  .blog-bar-toc summary::-webkit-details-marker {
+    display: none;
+  }
+  .blog-bar-toc summary svg {
+    flex: none;
+  }
+  .blog-bar-toc summary:hover,
+  .blog-bar-toc[open] summary {
+    border-color: var(--bar-accent);
+  }
+  /* The button names the section being read. */
+  .blog-bar-current {
+    max-width: 15rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .blog-bar-toc nav {
+    background: var(--global-card-bg-color, #fff);
+    border: 1px solid var(--global-divider-color);
+    border-radius: 12px;
+    box-shadow: 0 14px 40px rgba(10, 37, 64, 0.14);
+    left: 0;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 8px;
+    position: absolute;
+    text-align: left;
+    top: calc(100% + 10px);
+    width: min(320px, 80vw);
+  }
+  .blog-bar-toc nav a {
+    border-radius: 7px;
+    color: var(--global-text-color);
+    display: block;
+    line-height: 1.35;
+    padding: 7px 12px;
+  }
+  .blog-bar-toc nav a:hover {
+    background: var(--global-divider-color);
+  }
+  .blog-bar-toc nav a.is-current {
+    color: var(--bar-accent);
+    font-weight: 600;
+  }
+  @media (max-width: 760px) {
+    .blog-bar-current {
+      max-width: 8.5rem;
+    }
+    /* On a phone the menu spans the screen instead of hanging off the button. */
+    .blog-bar-toc {
+      position: static;
+    }
+    .blog-bar-toc nav {
+      left: 12px;
+      right: 12px;
+      top: calc(100% + 6px);
+      width: auto;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    #navbar .blog-bar,
+    #navbar .navbar-brand {
+      animation: none !important;
+    }
+  }
+</style>
+
+<div class="blog-bar" id="blog-bar">
+  <a class="blog-bar-logo" href="#" aria-label="Back to the top of the post">
+    {% if page.logo %}
+      <img src="{{ page.logo | relative_url }}" alt="{{ page.logo_alt | default: page.title | escape }}">
+    {% else %}
+      {{ page.title }}
+    {% endif %}
+  </a>
+  <details class="blog-bar-toc" hidden>
+    <summary>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <path d="M2 4h2M6 4h8M2 8h2M6 8h8M2 12h2M6 12h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <span class="blog-bar-current">Contents</span>
+    </summary>
+    <nav aria-label="Contents"></nav>
+  </details>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const bar = document.getElementById('blog-bar');
+    const navbar = document.getElementById('navbar');
+    const brand = navbar && navbar.querySelector('.navbar-brand');
+    if (!bar || !brand) return;
+    const content = bar.parentElement;
+    const toc = bar.querySelector('.blog-bar-toc');
+    const tocNav = toc.querySelector('nav');
+    const currentLabel = bar.querySelector('.blog-bar-current');
+
+    // Contents: the post's own list if it has one, otherwise its h2 headings.
+    const ownToc = content.querySelector('template#blog-bar-toc');
+    if (ownToc) {
+      tocNav.append(ownToc.content.cloneNode(true));
+    } else {
+      content.querySelectorAll('h2[id]').forEach((heading) => {
+        const a = document.createElement('a');
+        a.href = '#' + heading.id;
+        a.textContent = heading.textContent.trim();
+        tocNav.append(a);
+      });
+    }
+    const entries = [...tocNav.querySelectorAll('a[href^="#"]')]
+      .map((a) => ({ a, target: document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))) }))
+      .filter((entry) => entry.target);
+    if (entries.length >= 2) toc.hidden = false;
+
+    // The bar lives in the site navbar, where the site name is. Keep the navbar's height when
+    // the two swap, so the page does not shift.
+    navbar.style.minHeight = Math.round(navbar.getBoundingClientRect().height) + 'px';
+    brand.after(bar);
+
+    const closeToc = () => {
+      toc.open = false;
+    };
+    tocNav.addEventListener('click', (event) => {
+      if (event.target.closest('a')) closeToc();
+    });
+    addEventListener('click', (event) => {
+      if (!toc.contains(event.target)) closeToc();
+    });
+    addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeToc();
+    });
+
+    // On scroll: swap the site name for the post's logo once the post title is out of view,
+    // and name the section being read.
+    const title = document.querySelector('.post-header .post-title') || document.querySelector('.post-header');
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const edge = navbar.getBoundingClientRect().bottom;
+      const reading = title ? title.getBoundingClientRect().bottom < edge : scrollY > 120;
+      if (reading !== navbar.classList.contains('is-reading')) {
+        navbar.classList.toggle('is-reading', reading);
+        navbar.classList.toggle('was-reading', !reading);
+        if (!reading) closeToc();
+      }
+      let current = null;
+      for (const entry of entries) {
+        if (entry.target.getBoundingClientRect().top <= edge + 90) current = entry;
+      }
+      entries.forEach((entry) => entry.a.classList.toggle('is-current', entry === current));
+      currentLabel.textContent = current ? current.a.textContent.trim() : 'Contents';
+    };
+    addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
+    update();
+  });
+</script>

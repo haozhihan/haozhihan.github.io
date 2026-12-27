@@ -1,26 +1,25 @@
 ---
-layout: post
-title: "MakoXC: Efficient and Scalable Exchange–Correlation"
+layout: blogpost
+title: "Efficient and scalable exchange–correlation with matrix-aligned and knowledge-organized sparsity"
 date: 2026-12-27 09:00:00 +0000
 description: "In computational science, high hardware throughput and low algorithmic complexity usually pull apart. For the exchange–correlation step of DFT, MakoXC unites the two."
 cover: /assets/img/blog/makoxc.jpg
 cover_alt: "A small protein drawn as glowing blue grid points on a dark navy background, with one block of points highlighted in red."
+logo: /assets/makoxc/makoxc.svg
+logo_alt: "MakoXC"
+accent: "#1f5fbf"
 related_posts: false
 _styles: |
   /* The MakoXC page is designed on a light grey ground with white panels. */
   body {
     background: #f5f7fa;
   }
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 132px;
-  }
 ---
 
 <link rel="stylesheet" href="{{ '/assets/makoxc/style.css' | relative_url }}">
 
 <div id="makoxc">
-{% raw %}<header class="top">
+{% raw %}<header class="top" hidden>
   <div class="wrap top-in">
     <a class="brand" href="#top" aria-label="MakoXC, back to top"><img {% endraw %}src="{{ '/assets/makoxc/makoxc.svg' | relative_url }}"{% raw %} alt="MakoXC" width="136" height="32"></a>
     <details class="toc" id="toc">
@@ -42,6 +41,15 @@ _styles: |
     </nav>
   </div>
 </header>
+<template id="blog-bar-toc">
+        <a href="#dilemma">1&ensp;The dilemma</a>
+        <a href="#mac">2&ensp;Matrix-Aligned Cells</a>
+        <a href="#sga">3&ensp;Sparsity-Guided Activation</a>
+        <a href="#kfp">4&ensp;Kernel-Fused Pipeline</a>
+        <a href="#results">5&ensp;Results</a>
+        <a href="#beyond">6&ensp;Beyond XC</a>
+        <a href="#skala">Appendix: Skala</a>
+      </template>
 
 <div id="top">
   <section class="wrap hero-wrap" aria-label="Overview animation">

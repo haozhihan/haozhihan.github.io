@@ -1,0 +1,10 @@
+---
+layout: post
+---
+{% comment %}
+  A blog post with the blog bar: once the post title has scrolled away, the site navbar shows
+  the post's own logo and a Contents button in place of the site name.
+  Front matter read by the bar: `logo`, `logo_alt`, `accent`.
+{% endcomment %}
+{% include blog_bar.liquid %}
+{{ content }}
