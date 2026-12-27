@@ -1,0 +1,242 @@
+---
+layout: post
+title: "MakoXC: Efficient and Scalable Exchange–Correlation"
+date: 2026-12-27 09:00:00 +0000
+description: "In computational science, high hardware throughput and low algorithmic complexity usually pull apart. For the exchange–correlation step of DFT, MakoXC unites the two."
+cover: /assets/img/blog/makoxc.jpg
+cover_alt: "A small protein drawn as glowing blue grid points on a dark navy background, with one block of points highlighted in red."
+related_posts: false
+_styles: |
+  /* The MakoXC page is designed on a light grey ground with white panels. */
+  body {
+    background: #f5f7fa;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 132px;
+  }
+---
+
+<link rel="stylesheet" href="{{ '/assets/makoxc/style.css' | relative_url }}">
+
+<div id="makoxc">
+{% raw %}<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="MakoXC, back to top"><img {% endraw %}src="{{ '/assets/makoxc/makoxc.svg' | relative_url }}"{% raw %} alt="MakoXC" width="136" height="32"></a>
+    <details class="toc" id="toc">
+      <summary><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 4h2M6 4h8M2 8h2M6 8h8M2 12h2M6 12h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Contents</summary>
+      <nav aria-label="Contents">
+        <a href="#dilemma">1&ensp;The dilemma</a>
+        <a href="#mac">2&ensp;Matrix-Aligned Cells</a>
+        <a href="#sga">3&ensp;Sparsity-Guided Activation</a>
+        <a href="#kfp">4&ensp;Kernel-Fused Pipeline</a>
+        <a href="#results">5&ensp;Results</a>
+        <a href="#beyond">6&ensp;Beyond XC</a>
+        <a href="#skala" id="skToc">Appendix: Skala</a>
+      </nav>
+    </details>
+    <nav class="links" aria-label="Resources">
+      <a href="#news">News</a>
+      <a href="https://arxiv.org/abs/2609.01025">Paper</a>
+      <a href="#bibtex">BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<div id="top">
+  <section class="wrap hero-wrap" aria-label="Overview animation">
+    <div class="hero">
+      <canvas id="hero" role="img" aria-label="Animation: blocks of grid points in a small protein, with one block magnified, become the rows of a sparse matrix and are then packed into equal cells."></canvas>
+      <p class="hero-cap" id="heroCap" aria-live="off"></p>
+      <p class="hero-title"><b>Efficient and scalable <span>exchange&ndash;correlation</span></b> <b>with <span>matrix-aligned</span> and <span>knowledge-organized</span> sparsity</b></p>
+    </div>
+    <div class="phases" role="group" aria-label="Animation steps">
+      <button type="button" data-ph="0"><i></i>Molecule and grid</button>
+      <button type="button" data-ph="1"><i></i>Sparse matrix</button>
+      <button type="button" data-ph="2"><i></i>Aligned cells</button>
+      <button type="button" class="pause" id="heroPause">Pause</button>
+    </div>
+  </section>
+
+  <section class="wrap byline">
+    <div>
+      <p class="fulltitle">MakoXC: Rearchitecting DFT Exchange&ndash;Correlation with Matrix-Aligned and Knowledge-Organized Sparsity</p>
+      <p class="authors">Haozhi Han<sup>1,4</sup>, Fusong Ju<sup>2</sup>, Jing Bai<sup>3</sup>, Ruge Zhang<sup>5,4</sup>, Xiang Zhao<sup>5</sup>, Liang Yuan<sup>5</sup>, Yunquan Zhang<sup>5</sup>, Ting Cao<sup>4</sup>, Yunxin Liu<sup>4</sup>, Yifeng Chen<sup>1</sup>, Kun Li<sup>4,&dagger;</sup></p>
+      <p class="affil"><span><sup>1</sup>Peking University</span> <span><sup>2</sup>Microsoft Research, Beijing</span> <span><sup>3</sup>Microsoft Research, Redmond</span> <span><sup>4</sup>AIR, Tsinghua University</span> <span><sup>5</sup>Chinese Academy of Sciences</span> <span><sup>&dagger;</sup>Corresponding author</span></p>
+    </div>
+    <div class="cta">
+      <a class="btn solid" href="https://arxiv.org/abs/2609.01025" title="arXiv, free to read">Paper</a>
+      <a class="btn line" href="https://www.computer.org/csdl/proceedings-article/sc/2026/478900c457/2lkuBd8T32g" title="SC26 proceedings, IEEE Computer Society">IEEE</a>
+      <span class="btn off">Code coming soon</span>
+      <p class="venue">Presented at <a href="https://sc26.conference-program.com/presentation/?id=pap732&amp;sess=sess226"><img {% endraw %}src="{{ '/assets/makoxc/sc26.png' | relative_url }}"{% raw %} alt="SC26, Chicago" width="124" height="58"></a></p>
+      <p class="talk"><a href="https://sc26.conference-program.com/presentation/?id=pap732&amp;sess=sess226">Talk on 19 November 2026</a></p>
+    </div>
+  </section>
+
+  <article class="col">
+    <section id="news" aria-labelledby="newsH">
+      <h2 id="newsH">News</h2>
+      <ul class="news"><li><time datetime="2026-12-26">26 Dec 2026</time><span>New kernels, <a href="#results">new A100 timings</a>, and support for <a href="#skala">Skala</a></span></li><li><time datetime="2026-11-19">19 Nov 2026</time><span><a href="https://sc26.conference-program.com/presentation/?id=pap732&amp;sess=sess226">MakoXC presented at SC26 in Chicago</a></span></li><li><time datetime="2026-11-15">15 Nov 2026</time><span><a href="https://www.computer.org/csdl/proceedings-article/sc/2026/478900c457/2lkuBd8T32g">Paper published in the SC26 proceedings (IEEE)</a></span></li><li><time datetime="2026-10-20">20 Oct 2026</time><span><a href="https://ccf.org.cn/hpcchina2026/schedule_d_4013">MakoXC presented at CCF HPC China 2026 in Shenzhen</a></span></li><li><time datetime="2026-09-09">9 Sep 2026</time><span><a href="https://mp.weixin.qq.com/s/JwN5XQppjFvLexsnEe-UhA">Research Spotlight from Tsinghua AIR</a></span></li><li><time datetime="2026-09-01">1 Sep 2026</time><span><a href="https://arxiv.org/abs/2609.01025">Paper available on arXiv</a></span></li></ul>
+    </section>
+
+    <section id="tldr">
+      <h2>TL;DR</h2>
+      <p class="lead">In computational science, high hardware throughput and low algorithmic complexity usually pull apart. <b>For the exchange&ndash;correlation (XC) step of DFT, MakoXC unites the two for the first time.</b></p>
+      <div id="cards"></div>
+      <p class="note">Same four systems, one NVIDIA A100 Tensor Core GPU, level-5 grid. Left: large basis sets (aug-cc-pVTZ, def2-QZVP or aug-cc-pVQZ), orbital evaluation not included; only multiplications that survive the screening count. DGEMM is cuBLAS in batches of the same block shapes; on very large square matrices it reaches 18.7 TFLOPS. Right: the systems made longer in one direction, with def2-TZVP, orbital evaluation included. C<sub>60</sub> becomes a carbon nanotube, C<sub>35</sub>H<sub>36</sub> a diamond rod, (MgO)<sub>32</sub> a longer crystal, and the water clusters form a row. Compact clusters still grow faster at these sizes. N is the number of atoms, each exponent is taken between the two longest systems, and the dashed lines show N<sup>3</sup> growth for comparison.</p>
+      <p>The way out is that the sparsity of XC comes from physics, so it has structure: <b>irregular across the molecule, dense within any small region</b>. MakoXC regroups it into equal cells that match the GPU&rsquo;s matrix units, decides once which cells can ever matter, and carries each cell from orbitals to density on the chip.</p>
+    </section>
+
+    <section id="dilemma">
+      <h2><span class="n">1</span>Fewer operations, or faster operations</h2>
+      <p>The XC step multiplies three matrices: orbital values on the grid, the density matrix, and orbital values again. For a functional of the density alone:</p>
+      <p class="eq"><i>&rho;</i>(<i>r</i>) = &Sigma;<sub><i>&mu;&nu;</i></sub> <i>&phi;<sub>&mu;</sub></i>(<i>r</i>) <i>D<sub>&mu;&nu;</sub></i> <i>&phi;<sub>&nu;</sub></i>(<i>r</i>)<span class="gap"></span><i>V<sub>&mu;&nu;</sub></i> = &Sigma;<sub><i>r</i></sub> <i>w<sub>r</sub></i> <i>&phi;<sub>&mu;</sub></i>(<i>r</i>) <i>v</i><sub>xc</sub>(<i>r</i>) <i>&phi;<sub>&nu;</sub></i>(<i>r</i>)</p>
+      <p>Dense codes keep the matrices whole. The GPU is busy, mostly on zeros. Linear-scaling codes drop the zeros, but what remains is a pile of small, odd-sized matrices, and the GPU spends its time launching kernels and moving data. We asked whether the zeros themselves could tell us how to build matrices the hardware likes.</p>
+      <figure class="fig">
+        <div class="three" id="three">
+          <div><h4>Dense</h4><canvas id="d0" role="img" aria-label="One large matrix, almost all of it negligible"></canvas><dl><dt>Work</dt><dd>grows as N&sup3;</dd><dt>Shape</dt><dd>one large rectangle</dd><dt>GPU</dt><dd>busy, mostly on zeros</dd></dl></div>
+          <div><h4>Linear-scaling</h4><canvas id="d1" role="img" aria-label="Many small matrices of different sizes"></canvas><dl><dt>Work</dt><dd>grows as N</dd><dt>Shape</dt><dd>thousands of odd sizes</dd><dt>GPU</dt><dd>waiting on launches and memory</dd></dl></div>
+          <div class="ours"><h4>MakoXC</h4><canvas id="d2" role="img" aria-label="The same data in equal cells"></canvas><dl><dt>Work</dt><dd>grows as N</dd><dt>Shape</dt><dd>one cell size</dd><dt>GPU</dt><dd>busy on work that counts</dd></dl></div>
+        </div>
+        <figcaption><b>Figure 1.</b> The same grid&ndash;orbital matrix, three ways, for (Gly)<sub>30</sub> with def2-SVP. Blue is significant, pale is computed but negligible, and red marks one block, the same as in Figure 2. Block heights in the middle panel are schematic.</figcaption>
+      </figure>
+    </section>
+
+    <section id="mac">
+      <h2><span class="n">2</span>Matrix-Aligned Cells: pack first, then align</h2>
+      <p>Orbitals decay with distance, so grid points that sit close together see almost the same few orbitals. We sort the points by position, let every block of 128 points collect its own orbitals side by side, and only then cut the result into cells of 128&times;32.</p>
+      <figure class="fig" id="macFig">
+        <div class="ctl">
+          <div class="seg" role="group" aria-label="Step" id="macSteps">
+            <button type="button" data-s="0">Grid order</button><button type="button" data-s="1">Sort by position</button><button type="button" data-s="2">Pack orbitals</button><button type="button" data-s="3">Cut into cells</button>
+          </div>
+        </div>
+        <canvas id="mac_cv" role="img" aria-label="Grid-orbital matrix of a peptide chain at the selected step"></canvas>
+        <p class="say" id="macSay" aria-live="polite"></p>
+        <svg id="macAxis" role="img" aria-label="Multiplications relative to exact sparsity, logarithmic scale"></svg>
+        <figcaption><b>Figure 2.</b> 96 real blocks of (Gly)<sub>30</sub> with def2-SVP. Rows are blocks of 128 points, columns are orbitals. The scale counts multiplications relative to storing no zero at all.</figcaption>
+      </figure>
+      <p>The same cell is then <b>the unit of locality, of error control, of arithmetic and of memory</b>. Its points share the same orbitals, one stored norm bounds what it can contribute, it splits into whole Tensor Core tiles, and its 32&nbsp;KiB fit on the chip. In compact systems packing matters even more: for (H<sub>2</sub>O)<sub>60</sub> with def2-TZVP, tiles laid over the global matrix do 11 to 41 times the necessary work, packed cells about 1.2 times.</p>
+    </section>
+
+    <section id="sga">
+      <h2><span class="n">3</span>Sparsity-Guided Activation: the density changes, its footprint does not</h2>
+      <p>A second layer of sparsity stays hidden if you look at one orbital at a time. The formula uses products, and two orbitals can both be large while their product is nothing.</p>
+      <figure class="fig">
+        <div class="two">
+          <div>
+            <h4>Two orbitals, one product</h4>
+            <div class="legend small"><span><i style="background:var(--slate);height:3px;vertical-align:4px"></i>orbitals</span><span><i style="background:var(--blue)"></i>product</span></div>
+            <svg id="pairSvg" viewBox="0 0 400 390" role="img" aria-label="Two Gaussian orbitals and their product at the selected distance"></svg>
+            <label class="range">Distance <input type="range" id="pairR" min="0" max="13" step="0.1" value="4"><output id="pairOut"></output></label>
+            <p class="say" id="pairSay" aria-live="polite"></p>
+          </div>
+          <div>
+            <h4>Density matrix, <span id="dmIt"></span></h4>
+            <canvas id="dm" role="img" aria-label="Density matrix tiles; the active band stays fixed while values change"></canvas>
+            <div class="ctl"><div class="seg" role="group" aria-label="Chain length in glycine units" id="dmN"><button type="button" data-n="10">10</button><button type="button" data-n="30">30</button><button type="button" data-n="60">60</button><button type="button" data-n="100">100</button></div><button type="button" class="ghost" id="dmPause">Pause</button></div>
+            <p class="say" id="dmSay" aria-live="polite"></p>
+          </div>
+        </div>
+        <figcaption><b>Figure 3.</b> Left: a diffuse carbon orbital on two atoms, and the product. Right: the density matrix of a peptide chain. Blue tiles are active, grey tiles are never needed. The footprint is computed; the changing values are only illustrative.</figcaption>
+      </figure>
+      <p>At every grid point, each density-matrix entry is multiplied by exactly one such product. The product depends only on the geometry and the basis set, which stay fixed during the SCF loop. So while the density matrix changes in every iteration, <b>the set of entries that can matter is known before the first one</b>. MakoXC works it out once, from an upper bound. For a peptide chain of 703 atoms, about 6% of the matrix is left.</p>
+    </section>
+
+    <section id="kfp">
+      <h2><span class="n">4</span>Kernel-Fused Pipeline: the matrix that is never written</h2>
+      <p>The density is a matrix product followed by a row-wise dot product. As two library calls, the first writes its result <i>X</i>&nbsp;=&nbsp;<i>&Phi;D</i> to GPU memory and the second reads it straight back. For (Gly)<sub>60</sub> with def2-SVP that is about 15&nbsp;GB per iteration, used once and thrown away.</p>
+      <figure class="fig">
+        <div id="kfpBox"><svg id="kfpSvg" viewBox="0 0 860 400" role="img" aria-label="Two pipelines compared: separate kernels send the intermediate X through GPU memory, the fused kernel keeps it on the chip"></svg></div>
+        <div class="ctl end"><button type="button" class="ghost" id="kfpPause">Pause</button></div>
+        <figcaption><b>Figure 4.</b> Building the density for one row of cells. On an A100, a read from GPU memory takes about 290 cycles, from on-chip shared memory about 22.</figcaption>
+      </figure>
+      <p>With one cell size, the output of the first step is already the input of the second, and it fits on the chip. So we fuse them, and <i>X</i> is never written out. With all three cells in one place, the product of their norms also shows which work to skip before any arithmetic. The orbital gradients are rebuilt on the chip in the same way, which made orbital evaluation 2.5 to 3 times faster.</p>
+    </section>
+
+    <section id="results">
+      <h2><span class="n">5</span>Results</h2>
+      <p>One XC build on a single A100 with B3LYP, a level-5 grid and a threshold of 10<sup>&minus;10</sup>. All codes use the same grid and the same initial-guess density. We timed the current code and the baselines again in December 2026, so the numbers differ from those in the paper.</p>
+      <figure class="fig" id="benchFig">
+        <div class="ctl"><h4>One XC build on one A100</h4><div class="seg" role="group" aria-label="Basis set" id="benchB"><button type="button" data-b="svp">def2-SVP</button><button type="button" data-b="tzvp">def2-TZVP</button><button type="button" data-b="qzvp">def2-QZVP</button></div></div>
+        <div id="avg" class="avg" aria-live="polite"></div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>MakoXC</span><span><i style="background:var(--slate)"></i>GPU4PySCF 1.9.0</span><span><i style="background:var(--slate-l)"></i>GauXC 1.0</span></div>
+        <div id="bench"></div>
+        <figcaption><b>Figure 5.</b> Time in seconds, and as a multiple of MakoXC&rsquo;s time. Shorter is better. GPU4PySCF: the faster of its two code paths. GauXC: CUTLASS backend, batch size tuned on (H<sub>2</sub>O)<sub>60</sub>, the faster of runs on two servers. Averages are arithmetic means.</figcaption>
+      </figure>
+      <p>On average MakoXC is <b><span data-num="svp"></span>&times;, <span data-num="tzvp"></span>&times; and <span data-num="qzvp"></span>&times; faster than GPU4PySCF</b> with def2-SVP, def2-TZVP and def2-QZVP, and <span data-num="gsvp"></span>&times;, <span data-num="gtzvp"></span>&times; and <span data-num="gqzvp"></span>&times; faster than GauXC, the last over the four systems that GauXC can run in GPU memory. The XC energies agree to within 4&times;10<sup>&minus;9</sup> E<sub>h</sub>. In a real SCF run on (H<sub>2</sub>O)<sub>60</sub> with def2-SVP, the XC step drops from <span data-num="scf0"></span>&nbsp;s to <span data-num="scf1"></span>&nbsp;s per iteration. For crambin, a protein of 642 atoms, one build takes <span data-num="cs"></span>&nbsp;s with def2-SVP and <span data-num="cq"></span>&nbsp;s with def2-QZVP.</p>
+      <details class="tbl"><summary>All numbers</summary><div class="scroll"><table id="fullTable"></table></div></details>
+      <p>In GPU4PySCF it takes one extra line. MakoXC then computes the XC energy and potential, and everything else stays as it was.</p>
+      <pre><code>mf = dft.RKS(mol, xc='b3lyp').density_fit()
+<mark>mf = makoxc.accelerate(mf)</mark>
+mf.kernel()</code></pre>
+    </section>
+
+    <section id="beyond">
+      <h2><span class="n">6</span>Beyond XC: a design principle for irregular sparsity</h2>
+      <p>XC evaluation is one case of a wider problem in HPC. Scientific sparsity is irregular, and accelerators are built for dense, regular matrices. The usual way is to adapt the code to the sparsity. MakoXC adapts the sparsity to the hardware: <b>a matrix-aligned formulation turns irregular scientific sparsity into accelerator-native execution</b>.</p>
+      <ol class="recipe">
+        <li><b>Find the structure.</b> Sparsity that comes from physics is irregular globally and dense locally.</li>
+        <li><b>Align it.</b> Gather the dense parts into cells with the shape of the matrix units.</li>
+        <li><b>Keep it on the chip.</b> Decide once which cells matter, then fuse the steps that share them.</li>
+      </ol>
+      <p>XC shows that the principle is viable. On a carbon nanotube of 480 atoms, where most of the density matrix is never needed, MakoXC still runs at about two thirds of the GPU&rsquo;s peak, and its cost grows linearly. We expect it to carry over to other codes whose sparsity has a physical origin.</p>
+    </section>
+
+    <section id="skala">
+      <h2>Appendix: Skala, a neural functional</h2>
+      <p>MakoXC also runs <a href="https://github.com/microsoft/skala">Skala</a>, Microsoft&rsquo;s neural-network functional. A semi-local functional can be evaluated at each grid point on its own. Skala lets grid points exchange information, so no batch of points can be finished alone. MakoXC therefore computes the density, its gradient and the kinetic energy density on the whole grid, passes them to Skala&rsquo;s own network code, and then builds the potential.</p>
+      <pre><code>mf = SkalaKS(mol, xc='skala-1.1')
+<mark>mf = makoxc.accelerate(mf)</mark></code></pre>
+      <figure class="fig" id="skFig">
+        <div class="ctl"><h4>One XC build with Skala on one A100</h4><div class="seg" role="group" aria-label="Basis set" id="skB"><button type="button" data-b="svp">def2-SVP</button><button type="button" data-b="tzvp">def2-TZVP</button></div></div>
+        <div id="skAvg" class="avg three-up" aria-live="polite"></div>
+        <div class="legend" id="skLegend"></div>
+        <div id="sk"></div>
+        <figcaption id="skCap"></figcaption>
+      </figure>
+      <p id="skSay"></p>
+    </section>
+
+    <section id="refs">
+      <h2>References</h2>
+      <ol class="refs">
+        <li>Prodan and Kohn (2005). <a href="https://doi.org/10.1073/pnas.0505436102">Nearsightedness of electronic matter</a>.</li>
+        <li>Yasuda (2008). <a href="https://doi.org/10.1021/ct8001046">Accelerating density functional calculations with graphics processing unit</a>.</li>
+        <li>Williams-Young et al. (2020). <a href="https://doi.org/10.3389/fchem.2020.581058">On the efficient evaluation of the exchange correlation potential on graphics processing unit clusters</a>.</li>
+        <li>Li et al. (2025). <a href="https://doi.org/10.1021/acs.jpca.4c05876">Introducing GPU acceleration into the Python-based simulations of chemistry framework</a>.</li>
+        <li>Wu et al. (2025). <a href="https://doi.org/10.1002/wcms.70008">Enhancing GPU-acceleration in the Python-based simulations of chemistry frameworks</a>.</li>
+        <li>Stocks and Barca (2025). <a href="https://doi.org/10.1021/acs.jctc.5c01229">Efficient algorithms for GPU accelerated evaluation of the DFT exchange-correlation functional</a>.</li>
+        <li>Markidis et al. (2018). <a href="https://doi.org/10.1109/IPDPSW.2018.00091">NVIDIA Tensor Core programmability, performance &amp; precision</a>.</li>
+        <li>Luise et al. (2025). <a href="https://arxiv.org/abs/2506.14665">Accurate and scalable exchange-correlation with deep learning</a>.</li>
+      </ol>
+    </section>
+
+    <section id="bibtex">
+      <div class="ctl"><h2>BibTeX</h2><button type="button" class="ghost" id="copyBib">Copy</button></div>
+      <pre id="bib"><code>@inproceedings{han2026makoxc,
+  author    = {Han, Haozhi and Ju, Fusong and Bai, Jing and Zhang, Ruge and
+               Zhao, Xiang and Yuan, Liang and Zhang, Yunquan and Cao, Ting and
+               Liu, Yunxin and Chen, Yifeng and Li, Kun},
+  title     = {{MakoXC: Rearchitecting DFT Exchange--Correlation with
+               Matrix-Aligned and Knowledge-Organized Sparsity}},
+  booktitle = {SC26: International Conference for High Performance Computing,
+               Networking, Storage and Analysis},
+  year      = {2026},
+  month     = nov,
+  pages     = {2504--2520},
+  doi       = {10.1109/SC51908.2026.00152},
+  url       = {https://doi.ieeecomputersociety.org/10.1109/SC51908.2026.00152},
+  publisher = {IEEE Computer Society},
+  address   = {Los Alamitos, CA, USA}
+}</code></pre>
+      <p class="fine">Part of this work was done at Microsoft Research and subsequently supported by PerfXLab Technologies.</p>
+    </section>
+  </article>
+</div>
+
+<div id="tip" role="status" hidden></div>
+{% endraw %}</div>
+
+<script src="{{ '/assets/makoxc/data.js' | relative_url }}"></script>
+<script src="{{ '/assets/makoxc/main.js' | relative_url }}"></script>
