@@ -1,25 +1,42 @@
 ---
 layout: post
-title: "Starting this blog: computing, intelligence, discovery, and learning"
+title: "Compute What Is Known, Discover What Isn't"
 date: 2026-12-27
-description: "Why this blog exists: a place to record what I learn while exploring computing, intelligence, and scientific discovery."
+description: "A first post, and a bet: computing, intelligence, and discovery are turning into one loop. This blog is my notebook for learning how to close it."
+cover: /assets/img/blog/compute-discover.jpg
+cover_alt: "An ordered grid of ink-blue tiles on the left comes apart into drifting tiles and flow lines that bend toward a large red disc on the right."
 related_posts: false
 ---
 
-This is the first post on this blog.
+<img src="{{ page.cover | relative_url }}" alt="{{ page.cover_alt | escape }}" style="width: 100%; border-radius: 8px; margin-bottom: 1.5rem">
 
-My research sits where three things meet: **computing**, **intelligence**, and **discovery**. Computing gives us the scale to simulate and to search. Intelligence, in the form of learned models and increasingly of agents, changes what is worth computing in the first place. Discovery is the point of both: finding something that was not known before.
+**TL;DR:** I'm starting a blog about one loop: compute, learn, discover.
 
-There is a fourth word behind the other three: **learning**. Machines learn from data. I learn by reading, building, and getting things wrong. Papers record where that process ends up. They leave out most of the process itself: the half-formed ideas, the dead ends, and the moment a concept finally clicks.
+Supercomputers are very good at answering questions we already know how to ask.
 
-This blog is where I plan to keep that part. I expect to write about:
+Hand one a Hamiltonian, a mesh, and enough node-hours, and it hands back a number. Most of the papers I have worked on are about getting that number sooner. I like this work. Making a machine go fast is one of the few places in research where you can be unambiguously right.
 
-- high-performance computing and scalable scientific algorithms
-- machine learning for science
-- agentic systems for autonomous discovery
-- how I learn and work as a researcher
+But a faster answer to a known question is still an answer to a known question.
 
-Writing things down is how I find out whether I actually understand them. If some of these notes turn out to be useful to you as well, even better.
+## The machine gets an opinion
+
+Intelligence changes that. A learned model stands in for the expensive part of a calculation. An agent decides which calculation is worth running next. The machine stops only executing the plan and starts helping to write it.
+
+It is the part I find most exciting, and the part I trust least. A wrong simulation usually fails loudly. A wrong model is fluent about it.
+
+## One loop
+
+Computing is the scale. Intelligence is the judgment. Discovery is the point.
+
+Discovery is also the odd one out. You can benchmark a kernel and evaluate a model, but you cannot write a test for something nobody knows yet. That is why it is the target.
+
+## The fourth word
+
+Learning.
+
+Machines learn from data. I learn by reading, building, and being wrong. Papers keep the result and throw away the process. This blog keeps the process.
+
+Some of it will be wrong. Being corrected is faster than being careful.
 
 > Don't just compute what is known.<br>
 > _Discover what has never been known._
