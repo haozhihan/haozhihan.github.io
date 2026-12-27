@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-Wrapping up *my three-year research internship* at Microsoft Research with deep gratitude. Special thanks to *Kun*, who has deeply influenced and shaped my research journey.
+Wrapping up _my three-year research internship_ at Microsoft Research with deep gratitude. Special thanks to _Kun_, who has deeply influenced and shaped my research journey.

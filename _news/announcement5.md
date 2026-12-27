@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-Our *MakoXC* paper has been accepted to SC 2026.
+Our _MakoXC_ paper has been accepted to SC 2026.

@@ -17,7 +17,7 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.2.2"
+          ruby-version: "3.3"
           bundler-cache: true
       - name: Update _config.yml ⚙️
         uses: fjogeleit/yaml-update-action@main
@@ -39,6 +39,10 @@ jobs:
         run: |
           npm install -g purgecss
           purgecss -c purgecss.config.js
+      - name: Skip unused starter sample pages 🧹
+        # /projects/, /books/ and /people/ are al-folio sample pages that this site does not
+        # link to (nav: false). Their sample images were removed, so leave them out of the check.
+        run: rm -rf _site/projects _site/books _site/people
       - name: Link Checker 🔗
         uses: lycheeverse/lychee-action@v2.0.2
         with:

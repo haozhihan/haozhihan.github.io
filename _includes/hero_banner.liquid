@@ -8,8 +8,10 @@
   {%- assign banner_border_color = page.banner.border_color | default: '#e74c3c' -%}
   {%- assign banner_overlay = page.banner.overlay | default: 0.4 -%}
   {%- assign banner_position = page.banner.position | default: 'center top' -%}
-  <div class="about-banner{% if page.banner.border %} about-banner--bordered{% endif %}"
-       style="background-image: url('{{ banner_image }}'); background-position: {{ banner_position }}; --banner-scrim: rgba(0, 0, 0, {{ banner_overlay }});{% if page.banner.border %} border-color: {{ banner_border_color }};{% endif %}">
+  <div
+    class="about-banner{% if page.banner.border %} about-banner--bordered{% endif %}"
+    style="background-image: url('{{ banner_image }}'); background-position: {{ banner_position }}; --banner-scrim: rgba(0, 0, 0, {{ banner_overlay }});{% if page.banner.border %} border-color: {{ banner_border_color }};{% endif %}"
+  >
     {%- if page.banner.title -%}
       <div class="about-banner__overlay">
         <h1 class="about-banner__title" style="color: {{ page.banner.title_color | default: '#fff' }};">{{ page.banner.title }}</h1>
@@ -47,7 +49,7 @@
     /* Dark scrim over the photo so the title and image read together
        (à la wang-yuke.com). Tune via `banner.overlay` in front matter. */
     .about-banner::before {
-      content: "";
+      content: '';
       position: absolute;
       inset: 0;
       background: var(--banner-scrim, rgba(0, 0, 0, 0.4));
@@ -98,7 +100,9 @@
         --banner-nav-overlap: 43px;
         height: calc(200px + var(--banner-nav-overlap));
       }
-      .about-banner__title { font-size: 2rem; }
+      .about-banner__title {
+        font-size: 2rem;
+      }
     }
   </style>
 {%- endif -%}
