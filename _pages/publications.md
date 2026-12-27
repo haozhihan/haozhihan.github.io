@@ -4,7 +4,7 @@ permalink: /publications/
 title: publications
 description: Published and accepted papers, followed by arXiv preprints.
 nav: true
-nav_order: 4
+nav_order: 2
 _styles: |
   .publication-summary { margin: 1rem 0 2.5rem; padding: 1.5rem 0; border-bottom: 1px solid var(--global-divider-color); }
   .publication-summary__total { margin: 0 0 .5rem; font-size: 1.3rem; }
