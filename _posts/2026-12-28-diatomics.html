@@ -1,0 +1,172 @@
+---
+layout: blogpost
+title: "A neural wavefunction, one milliångström from experiment"
+date: 2026-12-28 09:00:00 +0000
+description: "I ran Psiformer on 24 diatomic molecules. Its bond lengths land about 1 mÅ from experiment. Here is what that does and does not say about coupled cluster."
+cover: /assets/img/blog/diatomics.jpg
+cover_alt: "A cloud of orange points around two white nuclei, next to an energy curve with nine white dots."
+logo: /assets/diatomics/logo.svg
+logo_alt: "1 mÅ"
+accent: "#e0531f"
+related_posts: false
+---
+
+<link rel="stylesheet" href="{{ '/assets/diatomics/style.css' | relative_url }}">
+
+<div id="diatomics">
+{% raw %}<header class="top" hidden>
+  <nav aria-label="Contents">
+    <a href="#row">One more row</a>
+    <a href="#molecule">One molecule at a time</a>
+    <a href="#cc">Better than coupled cluster?</a>
+    <a href="#next">What it is good for</a>
+    <a href="#methods">Methods</a>
+    <a href="#cite">Cite</a>
+  </nav>
+</header>
+<template id="blog-bar-toc">
+    <a href="#row">One more row</a>
+    <a href="#molecule">One molecule at a time</a>
+    <a href="#cc">Better than coupled cluster?</a>
+    <a href="#next">What it is good for</a>
+    <a href="#methods">Methods</a>
+    <a href="#cite">Cite</a>
+  </template>
+<div id="top">
+<div class="wrap">
+  <section aria-label="Overview animation">
+    <div class="hero">
+      <canvas id="di-hero" role="img" aria-label="Animation: a cloud of sampled electron positions around two hydrogen nuclei. As the nuclei move apart, the computed energy at each of nine bond lengths appears on a curve whose lowest point is the bond length."></canvas>
+      <p class="hero-title">A neural wavefunction,<br><span>one milliångström</span> from experiment</p>
+      <div class="scrub">
+        <button type="button" id="di-play">Pause</button>
+        <input type="range" id="di-r" min="0" max="8" step="1" value="0" aria-label="H–H distance">
+        <output id="di-rv">0.58 Å</output>
+      </div>
+    </div>
+    <p class="note">H<sub>2</sub>, the easiest of the 24. The energies are my Psiformer results. The electron cloud is an illustration: a textbook molecular orbital, sampled live in your browser.</p>
+  </section>
+
+  <p class="lead"><b>TL;DR:</b> I computed the bond lengths of 24 diatomic molecules with Psiformer, a neural network that <em>is</em> the wavefunction. On average they land within 1&nbsp;mÅ of experiment, about a thousandth of a bond, closer than any density functional in the comparison. Whether that beats coupled cluster is still open.</p>
+
+  <div class="tiles">
+    <div class="tile"><strong>0.8 <small>mÅ</small></strong><span>median bond-length error</span>coupled cluster 1.8 to 2.8, best functional 4.3</div>
+    <div class="tile"><strong>0.5 <small>%</small></strong><span>median frequency error</span>coupled cluster 0.3 to 0.4, best functional 1.2</div>
+  </div>
+
+  <section id="row">
+    <h2>One more row</h2>
+    <p>On 7 December, Potential Sciences published <a href="https://potentialsciences.com/blog/2026-12-Diatomics">a clean test</a>: take diatomic molecules, compute the bond length <em>r</em><sub>e</sub> and the harmonic frequency <em>ω</em><sub>e</sub>, and compare with spectroscopy. Coupled cluster beat all seven density functionals.</p>
+    <p>I took 24 of their 42 molecules and added one row. <a href="https://arxiv.org/abs/2211.13672">Psiformer</a> takes the positions of the electrons and returns the wavefunction. It is trained only by lowering the energy: no basis-set limit to extrapolate to, no reference energies to learn from.</p>
+    <figure>
+      <div class="panel" id="di-f1">
+        <p class="ftitle" id="di-f1t"></p>
+        <p class="fsub">Computed minus experiment, one dot per molecule. Point at a dot, or tap it, to follow that molecule.</p>
+        <div class="ctl">
+          <div class="seg" role="group" aria-label="Quantity"><button type="button" data-q="dr" aria-pressed="true">Bond length</button><button type="button" data-q="dw" aria-pressed="false">Frequency</button></div>
+          <div class="seg" role="group" aria-label="Scale"><button type="button" data-z="0" aria-pressed="true">Full scale</button><button type="button" data-z="1" aria-pressed="false">Zoom in</button></div>
+        </div>
+        <svg class="plot" id="di-s1" tabindex="0" role="img" aria-label="Dot plot of the errors of nine methods for 24 molecules. All values are in the table under Methods. Use the left and right arrow keys to step through the molecules."></svg>
+        <div class="key"><span><i class="full kink"></i>closed shell, 19</span><span><i class="kink"></i>open shell, 5</span></div>
+        <div class="tip" id="di-t1" hidden></div>
+      </div>
+      <figcaption><b>Figure 1.</b> Psiformer: this work. All other rows: Potential Sciences. Their coupled cluster freezes the core electrons. Psiformer correlates them for H and B to F, and uses pseudopotentials for Al to Cl. So these rows are not yet like for like.</figcaption>
+    </figure>
+  </section>
+
+  <section id="molecule">
+    <h2>One molecule at a time</h2>
+    <p>Each result comes from nine bond lengths. A polynomial through the nine energies gives the minimum, <em>r</em><sub>e</sub>, and the curvature, <em>ω</em><sub>e</sub>.</p>
+    <figure>
+      <div class="panel" id="di-f2">
+        <p class="ftitle">Pick a molecule</p>
+        <div class="chips" id="di-chips" role="group" aria-label="Molecule"></div>
+        <div class="two">
+          <div><p class="fsub">Energy above the minimum, meV</p><svg class="plot" id="di-s2" role="img" aria-label="Psiformer energy curve of the selected molecule"></svg></div>
+          <div><p class="fsub">Bond-length error, mÅ</p><svg class="plot" id="di-s3" role="img" aria-label="Bond-length error of each method for the selected molecule"></svg></div>
+        </div>
+        <p class="read" id="di-read" aria-live="polite"></p>
+      </div>
+      <figcaption><b>Figure 2.</b> Left: Psiformer energies and the fit; the dashed line is the experimental bond length. Right: every method on the same molecule. Bars are ±1 error (statistics and fit combined).</figcaption>
+    </figure>
+  </section>
+
+  <section id="cc">
+    <h2>Better than coupled cluster?</h2>
+    <p>Figure 1 makes it look that way. I would not claim it, for three reasons.</p>
+    <ul class="why">
+      <li><b>Core electrons</b>In nine molecules of B to F, correlating them shortens the bond by 1.4 to 6.4&nbsp;mÅ, at least as much as the gap itself. The coupled-cluster rows above leave that out.</li>
+      <li><b>Error bars</b>Psiformer energies are noisy. F<sub>2</sub> carries ±3.0&nbsp;mÅ and ClF ±2.0, larger than the differences at stake. They are not the whole story either: 7 of 24 molecules miss experiment by more than two error bars.</li>
+      <li><b>Frequencies</b>Coupled cluster is still ahead: 0.3% against 0.5%. A frequency is a curvature, and curvature is unforgiving: bend the ends of the scan by 0.2&nbsp;mE<sub>h</sub> and it typically shifts by 0.6%.</li>
+    </ul>
+    <p style="margin-top:26px">The fair test is small: those nine molecules, with every electron correlated on both sides. Psiformer has a mean error of <b>0.76&nbsp;mÅ</b>, coupled cluster <b>1.76</b>. Take out F<sub>2</sub> and B<sub>2</sub> and it is 0.71 against 1.11. Encouraging, not decisive.</p>
+    <figure>
+      <div class="panel" id="di-f3">
+        <p class="ftitle">With its core electrons included, coupled cluster comes out short</p>
+        <p class="fsub">Bond length minus experiment, mÅ</p>
+        <div class="key"><span><i class="full kpsi"></i>Psiformer, all electrons</span><span><i class="full kcc"></i>CCSD(T)-F12a, all electrons</span><span><i class="kcc"></i>CCSD(T)-F12a, frozen core</span></div>
+        <svg class="plot" id="di-s4" role="img" aria-label="Bond-length errors of nine molecules: Psiformer with error bars, and coupled cluster with and without core correlation"></svg>
+      </div>
+      <figcaption><b>Figure 3.</b> Coupled cluster in cc-pCVTZ-F12, from Potential Sciences.</figcaption>
+    </figure>
+    <p style="margin-top:26px">One case changed my mind along the way. BH comes out 3.0&nbsp;mÅ short, and I first read that as the network failing. Then I ran all-electron CCSD(T) in a large basis (cc-pCVQZ): 2.2&nbsp;mÅ short. Most of that miss is probably not the network's.</p>
+  </section>
+
+  <section id="next">
+    <h2>What it is good for</h2>
+    <p>Not for N<sub>2</sub> at equilibrium. Coupled cluster already handles that well.</p>
+    <p>The point is calibration. Now I know what this method does where the answer is known: about 1&nbsp;mÅ, with visible noise. The places I want to go next are the ones where coupled cluster itself becomes unreliable, starting with stretched bonds.</p>
+  </section>
+
+  <section id="methods">
+    <h2>Methods</h2>
+    <details>
+      <summary>Settings</summary>
+      <ul>
+        <li><b>Network:</b> Psiformer, 4 layers, 4 heads of 64, 16 determinants, 4,096 walkers, in the open-source <a href="https://github.com/google-deepmind/ferminet">FermiNet code</a>.</li>
+        <li><b>Electrons:</b> all of them for H and B to F; ccECP pseudopotentials for Al to Cl. Nuclei are fixed, and the all-electron runs are nonrelativistic. At 1&nbsp;mÅ such omissions may start to matter.</li>
+        <li><b>Scan:</b> experimental <em>r</em><sub>e</sub> ±0.16&nbsp;Å in steps of 0.04. The centre is trained for 50,000 steps after a short Hartree–Fock warm-up; every point then starts from it and trains for 10,000 more, followed by 10,000 steps of sampling with fixed parameters.</li>
+        <li><b>Fit:</b> polynomial of the lowest degree (4 to 6) that passes a χ² test. Errors combine a bootstrap over the energies with the change from one more polynomial term.</li>
+        <li><b>Frequencies:</b> statistical noise alone would give a median error of about 0.3%. The rest is not the pseudopotentials: for SiS, P<sub>2</sub> and PN, my CCSD(T) runs with the same ones (quintuple-zeta basis) stay within 0.4% of experiment, while Psiformer is 0.5 to 1.0% low. I have not isolated the cause.</li>
+        <li><b>Left out:</b> one point, CS at +0.04&nbsp;Å. Its training ended about 0.3&nbsp;mE<sub>h</sub> above the curve. It is drawn hollow in Figure 2.</li>
+        <li><b>Noisy points:</b> AlH at −0.08&nbsp;Å and NF at +0.16&nbsp;Å have large error bars, caused by a few energy spikes during sampling. The weighted fit almost ignores them: without them, AlH does not change and NF moves by 0.8&nbsp;mÅ, inside its error bar.</li>
+        <li><b>Experiment:</b> Huber and Herzberg, via the NIST WebBook. NIST has no table for SiS; that value agrees with the one Potential Sciences uses.</li>
+        <li><b>Not shown:</b> ωB97M-D3(BJ), which they ran on only 21 of these 24 molecules (median 4.8&nbsp;mÅ).</li>
+      </ul>
+    </details>
+    <details>
+      <summary>All numbers</summary>
+      <div class="scroll"><table id="di-tab"></table></div>
+    </details>
+    <details>
+      <summary>References</summary>
+      <ol class="refs">
+        <li>Potential Sciences, <a href="https://potentialsciences.com/blog/2026-12-Diatomics">Comparing DFT and coupled cluster diatomic curves to experiment</a>, 7 December 2026.</li>
+        <li>I. von Glehn, J. S. Spencer, D. Pfau, <a href="https://arxiv.org/abs/2211.13672">A Self-Attention Ansatz for Ab-initio Quantum Chemistry</a>, arXiv:2211.13672.</li>
+        <li>D. Pfau, J. S. Spencer, A. G. de G. Matthews, W. M. C. Foulkes, <a href="https://arxiv.org/abs/1909.02487">Ab-Initio Solution of the Many-Electron Schrödinger Equation with Deep Neural Networks</a>, Phys. Rev. Research 2, 033429 (2020).</li>
+        <li>K. P. Huber, G. H. Herzberg, Constants of Diatomic Molecules, in the <a href="https://webbook.nist.gov/chemistry/">NIST Chemistry WebBook</a>, SRD 69.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section id="cite">
+    <h2>Cite</h2>
+    <p>If this post is useful in your work, please cite it, together with the <a href="https://potentialsciences.com/blog/2026-12-Diatomics">Potential Sciences benchmark</a> it builds on.</p>
+    <div class="bib">
+      <button type="button" id="di-copy">Copy</button>
+      <pre id="di-bib" tabindex="0" aria-label="BibTeX entry">@misc{han2026diatomics,
+  author       = {Han, Haozhi},
+  title        = {A neural wavefunction, one milli{\aa}ngstr{\"o}m from experiment},
+  year         = {2026},
+  month        = dec,
+  howpublished = {Blog post},
+  url          = {https://haozhihan.github.io/blog/2026/diatomics/}
+}</pre>
+    </div>
+  </section>
+</div>
+</div>
+{% endraw %}</div>
+
+<script defer src="{{ '/assets/diatomics/data.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/diatomics/main.js' | relative_url }}"></script>
