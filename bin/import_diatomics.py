@@ -33,7 +33,7 @@ title: "A neural wavefunction, one milliångström from experiment"
 date: 2026-12-28 09:00:00 +0000
 description: "I ran Psiformer on 24 diatomic molecules. Its bond lengths land about 1 mÅ from experiment. Here is what that does and does not say about coupled cluster."
 cover: /assets/img/blog/diatomics.jpg
-cover_alt: "A cloud of orange points around two white nuclei, next to an energy curve with nine white dots."
+cover_alt: "Twenty-four glowing energy curves on a dark background, all reaching their lowest point at the same bright spot."
 logo: /assets/diatomics/logo.svg
 logo_alt: "1 mÅ"
 accent: "#e0531f"
