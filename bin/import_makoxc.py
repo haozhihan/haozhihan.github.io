@@ -33,7 +33,7 @@ title: "Efficient and scalable exchange–correlation with matrix-aligned and kn
 date: 2026-12-27 09:00:00 +0000
 description: "In computational science, high hardware throughput and low algorithmic complexity usually pull apart. For the exchange–correlation step of DFT, MakoXC unites the two."
 cover: /assets/img/blog/makoxc.jpg
-cover_alt: "A small protein drawn as glowing blue grid points on a dark navy background, with one block of points highlighted in red."
+cover_alt: "On the left, a sheet of paper printed with the skeleton of a small protein, with nine loose blue paper squares scattered over it. On the right, nine squares of the same size set in a neat three-by-three grid, the centre one red."
 logo: /assets/makoxc/makoxc.svg
 logo_alt: "MakoXC"
 accent: "#1f5fbf"
