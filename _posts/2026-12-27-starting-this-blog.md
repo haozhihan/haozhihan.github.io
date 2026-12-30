@@ -4,7 +4,7 @@ title: "Compute What Is Known, Discover What Isn't"
 date: 2026-12-27
 description: "A first post, and a bet: computing, intelligence, and discovery are turning into one loop. This blog is my notebook for learning how to close it."
 cover: /assets/img/blog/compute-discover.jpg
-cover_alt: "A sheet of aged paper printed with a table of computed and measured bond lengths lies on a dark ground of thin concentric rings. A large red disc rests on the edge of the sheet."
+cover_alt: "A cream paper disc printed with gold dots in spirals, on a dark ground with thin concentric rings. Glowing red points sit outside it, each joined to its edge by a straight line."
 logo: /assets/img/blog/compute-discover-logo.svg
 logo_alt: "Compute, discover"
 kicker: "Essay"
