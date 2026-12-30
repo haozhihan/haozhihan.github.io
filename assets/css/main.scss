@@ -268,42 +268,93 @@ table.table a {
     }
   }
 
+  /* Publication buttons: square outlined tags, filled on hover. Three colors
+     by meaning, all already used on the card: burgundy (the title) for the
+     paper itself, slate blue (the CCF rank pill) for related material such as
+     blog, talk and code, and grey for citation utilities. */
   .links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.4rem;
     align-items: center;
+    margin-top: 0.5rem;
 
     a.btn {
+      --pub-btn-accent: #355f7c;
+
+      &.pub-btn--paper {
+        --pub-btn-accent: #7b1d32;
+      }
+
+      &.bibtex,
+      &.abstract {
+        --pub-btn-accent: var(--global-text-color-light);
+      }
+
+      html[data-theme="dark"] & {
+        --pub-btn-accent: #9cb9d1;
+
+        &.pub-btn--paper {
+          --pub-btn-accent: var(--global-theme-color);
+        }
+
+        &.bibtex,
+        &.abstract {
+          --pub-btn-accent: var(--global-text-color-light);
+        }
+      }
+
       display: inline-flex !important;
       min-width: 0;
-      height: 1.32rem;
+      height: 1.5rem;
       justify-content: center;
       align-items: center;
-      padding: 0.05rem 0.54rem;
+      padding: 0 0.62rem;
       margin: 0;
-      border: 1px solid var(--global-text-color);
-      border-radius: 1px;
-      color: var(--global-text-color);
+      border: 1px solid color-mix(in srgb, var(--pub-btn-accent) 60%, transparent);
+      border-radius: 2px;
+      background: color-mix(in srgb, var(--pub-btn-accent) 5%, transparent);
+      box-shadow: none;
+      color: var(--pub-btn-accent);
       font-size: 0.7rem;
-      font-weight: 500;
-      letter-spacing: 0.025em;
+      font-weight: 600;
+      letter-spacing: 0.06em;
       line-height: 1;
       text-decoration: none;
       text-transform: uppercase;
+      transition:
+        color 0.15s ease,
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+
+      /* Leading icon. Sized explicitly because DOI and Bib buttons hide their
+         own text with font-size: 0 and draw the label in ::after. */
+      i {
+        margin-right: 0.34rem;
+        color: inherit;
+        font-size: 0.72rem;
+        line-height: 1;
+      }
 
       &::after {
         color: inherit;
         font-size: 0.7rem;
-        font-weight: 500;
-        letter-spacing: 0.025em;
+        font-weight: 600;
+        letter-spacing: 0.06em;
         line-height: 1;
       }
 
-      &:hover {
-        color: #7b1d32;
-        border-color: #7b1d32;
+      &:hover,
+      &:focus-visible {
+        color: var(--global-card-bg-color);
+        border-color: var(--pub-btn-accent);
+        background: var(--pub-btn-accent);
         text-decoration: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--pub-btn-accent);
+        outline-offset: 2px;
       }
     }
 
@@ -329,8 +380,8 @@ table.table a {
     &::after {
       content: "PAPER";
       font-size: 0.7rem;
-      font-weight: 500;
-      letter-spacing: 0.025em;
+      font-weight: 600;
+      letter-spacing: 0.06em;
       line-height: 1;
     }
   }
