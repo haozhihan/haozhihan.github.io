@@ -115,14 +115,22 @@
 /* 3. Fit into the blog: the site's container already provides the side padding. */
 #diatomics { background: transparent; }
 #diatomics .wrap { max-width: none; padding-left: 0; padding-right: 0; }
-/* The post title right above says the same as the headline in the hero, so the headline is
-   hidden here and the empty strip it leaves at the top of the canvas is cropped. */
+/* Stage (class blog-stage, see _layouts/blogpost.liquid). The blog's masthead carries the title,
+   so the headline inside the hero is not shown and the empty strip it leaves at the top of the
+   canvas is cropped. The animation sits directly on the masthead's dark band instead of in a
+   card: canvas, then the scrubber, then the caption. The hero is widened by its own side padding,
+   so the scrubber lines up with the text. */
 #diatomics .hero .hero-title { display: none; }
+#diatomics .hero { height: 412px; margin: 0 -36px; border-radius: 0; background: none; }
+#diatomics .hero canvas { top: -88px; height: 500px; }
+#diatomics .scrub button { border-color: var(--stage-line); }
+#diatomics .scrub button:hover { border-color: var(--on-dark); color: var(--stage-ink); }
+#diatomics .blog-stage .note { margin-top: 4px; color: var(--stage-muted); }
+#diatomics .blog-stage :focus-visible { outline-color: var(--on-dark); }
+@media (max-width: 760px) {
+  #diatomics .hero { height: 464px; margin: 0 -22px; border-radius: 0; }
+  #diatomics .hero canvas { top: -76px; height: 540px; }
+  #diatomics .blog-stage .note { font-size: 14px; }
+}
 /* The site adds its own copy button to code blocks; the BibTeX entry already has one. */
 #diatomics .code-display-wrapper > button.copy { display: none; }
-#diatomics .hero { height: 412px; }
-#diatomics .hero canvas { top: -88px; height: 500px; }
-@media (max-width: 760px) {
-  #diatomics .hero { height: 464px; }
-  #diatomics .hero canvas { top: -76px; height: 540px; }
-}

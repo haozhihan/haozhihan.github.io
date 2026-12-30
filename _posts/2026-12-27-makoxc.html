@@ -7,13 +7,12 @@ cover: /assets/img/blog/makoxc.jpg
 cover_alt: "On the left, a sheet of paper printed with the skeleton of a small protein, with nine loose blue paper squares scattered over it. On the right, nine squares of the same size set in a neat three-by-three grid, the centre one red."
 logo: /assets/makoxc/makoxc.svg
 logo_alt: "MakoXC"
+title_html: "Efficient and scalable <em>exchange–correlation</em> with matrix-aligned and knowledge-organized sparsity"
+kicker: "Paper · SC26"
+band: "#071b31"
 accent: "#1f5fbf"
+accent_on_dark: "#8ab8ff"
 related_posts: false
-_styles: |
-  /* The MakoXC page is designed on a light grey ground with white panels. */
-  body {
-    background: #f5f7fa;
-  }
 ---
 
 <link rel="stylesheet" href="{{ '/assets/makoxc/style.css' | relative_url }}">
@@ -52,7 +51,7 @@ _styles: |
       </template>
 
 <div id="top">
-  <section class="wrap hero-wrap" aria-label="Overview animation">
+  <section class="wrap hero-wrap blog-stage" aria-label="Overview animation">
     <div class="hero">
       <canvas id="hero" role="img" aria-label="Animation: blocks of grid points in a small protein, with one block magnified, become the rows of a sparse matrix and are then packed into equal cells."></canvas>
       <p class="hero-cap" id="heroCap" aria-live="off"></p>
@@ -88,8 +87,7 @@ _styles: |
     </section>
 
     <section id="tldr">
-      <h2>TL;DR</h2>
-      <p class="lead">In computational science, high hardware throughput and low algorithmic complexity usually pull apart. <b>For the exchange&ndash;correlation (XC) step of DFT, MakoXC unites the two for the first time.</b></p>
+      <p class="lead"><b>TL;DR:</b> In computational science, high hardware throughput and low algorithmic complexity usually pull apart. <b>For the exchange&ndash;correlation (XC) step of DFT, MakoXC unites the two for the first time.</b></p>
       <div id="cards"></div>
       <p class="note">Same four systems, one NVIDIA A100 Tensor Core GPU, level-5 grid. Left: large basis sets (aug-cc-pVTZ, def2-QZVP or aug-cc-pVQZ), orbital evaluation not included; only multiplications that survive the screening count. DGEMM is cuBLAS in batches of the same block shapes; on very large square matrices it reaches 18.7 TFLOPS. Right: the systems made longer in one direction, with def2-TZVP, orbital evaluation included. C<sub>60</sub> becomes a carbon nanotube, C<sub>35</sub>H<sub>36</sub> a diamond rod, (MgO)<sub>32</sub> a longer crystal, and the water clusters form a row. Compact clusters still grow faster at these sizes. N is the number of atoms, each exponent is taken between the two longest systems, and the dashed lines show N<sup>3</sup> growth for comparison.</p>
       <p>The way out is that the sparsity of XC comes from physics, so it has structure: <b>irregular across the molecule, dense within any small region</b>. MakoXC regroups it into equal cells that match the GPU&rsquo;s matrix units, decides once which cells can ever matter, and carries each cell from orbitals to density on the chip.</p>

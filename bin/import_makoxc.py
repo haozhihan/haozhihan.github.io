@@ -36,13 +36,12 @@ cover: /assets/img/blog/makoxc.jpg
 cover_alt: "On the left, a sheet of paper printed with the skeleton of a small protein, with nine loose blue paper squares scattered over it. On the right, nine squares of the same size set in a neat three-by-three grid, the centre one red."
 logo: /assets/makoxc/makoxc.svg
 logo_alt: "MakoXC"
+title_html: "Efficient and scalable <em>exchange–correlation</em> with matrix-aligned and knowledge-organized sparsity"
+kicker: "Paper · SC26"
+band: "#071b31"
 accent: "#1f5fbf"
+accent_on_dark: "#8ab8ff"
 related_posts: false
-_styles: |
-  /* The MakoXC page is designed on a light grey ground with white panels. */
-  body {
-    background: #f5f7fa;
-  }
 ---
 """
 
@@ -66,9 +65,42 @@ POSTLUDE = """
 #makoxc { background: transparent; }
 #makoxc .wrap, #makoxc .col { max-width: none; padding-left: 0; padding-right: 0; }
 #makoxc .col { padding-bottom: 48px; }
-/* The blog column is narrower than the standalone page, so the headline is set a little smaller
-   to keep its two lines. */
-#makoxc .hero .hero-title { font-size: clamp(22px, 2.6vw, 31px); }
+/* Stage (class blog-stage, see _layouts/blogpost.liquid). The blog's masthead carries the title,
+   so the headline inside the hero is not shown, and the animation sits directly on the masthead's
+   dark band instead of in a card: canvas, then the steps, then the caption. The canvas keeps the
+   layout it was drawn for, which leaves 78px free at its top (where the caption was) and 160px
+   at its bottom (where the headline was); the steps and the caption move into that lower strip.
+   The hero is widened by the canvas's own side padding, so what is drawn lines up with the text. */
+#makoxc .hero .hero-title { display: none; }
+#makoxc .blog-stage { --stage-pad: 76px; }
+#makoxc .hero { height: 564px; min-height: 0; margin: -30px -44px 0; border-radius: 0; overflow: visible; background: none; box-shadow: none; }
+#makoxc .hero canvas {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent), linear-gradient(to bottom, #000 calc(100% - 176px), transparent calc(100% - 132px));
+  mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent), linear-gradient(to bottom, #000 calc(100% - 176px), transparent calc(100% - 132px));
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+#makoxc .phases { position: relative; grid-template-columns: auto 1fr 1fr 1fr; align-items: end; margin-top: -134px; }
+#makoxc .phases button { color: var(--stage-muted); }
+#makoxc .phases button::before { background: var(--stage-line); }
+#makoxc .phases button i { background: var(--on-dark); }
+#makoxc .phases button[aria-current=true] { color: var(--stage-ink); }
+#makoxc .phases .pause { order: -1; width: 74px; min-width: 0; padding: 5px 0; border: 1px solid var(--stage-line); border-radius: 8px; font-size: 15px; font-weight: 400; text-align: center; color: #c3cad6; }
+#makoxc .phases .pause:hover { border-color: var(--on-dark); color: var(--stage-ink); }
+#makoxc .hero-cap { top: calc(100% - 78px); left: 44px; right: 44px; max-width: none; color: var(--stage-muted); font-size: 15px; line-height: 1.6; }
+#makoxc .blog-stage :focus-visible { outline-color: var(--on-dark); }
+@media (max-width: 820px) {
+  #makoxc .hero { height: 540px; margin: -30px -22px 0; }
+  #makoxc .hero canvas {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 22px), transparent), linear-gradient(to bottom, #000 calc(100% - 172px), transparent calc(100% - 136px));
+    mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 22px), transparent), linear-gradient(to bottom, #000 calc(100% - 172px), transparent calc(100% - 136px));
+  }
+  #makoxc .phases { margin-top: -136px; }
+  #makoxc .phases .pause { width: 62px; font-size: 14px; }
+  #makoxc .hero-cap { top: calc(100% - 62px); left: 22px; right: 22px; font-size: 14px; }
+  #makoxc .blog-stage { --stage-pad: 110px; }
+}
+/* The summary opens the text as a lead paragraph that starts with a bold "TL;DR:", as in every post. */
+#makoxc #tldr { margin-top: 56px; }
 /* The site adds its own copy button to every code block; the page has its own where it needs one. */
 #makoxc .code-display-wrapper > button.copy { display: none; }
 /* Text runs the full width of the column, flush with the figures, as in the other posts. */
@@ -77,7 +109,9 @@ POSTLUDE = """
    the buttons on the right below it, so the space above the buttons is not left empty. */
 #makoxc .byline { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; gap: 0 48px; align-items: start; }
 #makoxc .byline > div:first-child { display: contents; }
-#makoxc .byline .fulltitle { grid-column: 1 / -1; max-width: none; font-size: 22px; text-wrap: pretty; }
+#makoxc .byline .fulltitle { grid-column: 1 / -1; max-width: none; font-size: 20px; text-wrap: pretty; }
+/* The masthead above already shows the post's title; a small label says that this second one is the paper's. */
+#makoxc .byline .fulltitle::before { content: "The paper"; display: block; margin-bottom: 8px; color: var(--blue); font-size: 13px; font-weight: 600; letter-spacing: .09em; line-height: 1.4; text-transform: uppercase; }
 #makoxc .byline .authors, #makoxc .byline .affil { grid-column: 1; }
 #makoxc .byline .cta { grid-column: 2; grid-row: 2 / span 2; align-self: end; }
 @media (max-width: 820px) {
@@ -163,6 +197,13 @@ def main():
     body = re.sub(r'<a class="skip".*?</a>', "", body, flags=re.S)
     body = re.sub(r"<h1>(.*?)</h1>", r'<p class="hero-title">\1</p>', body, flags=re.S)
     body = re.sub(r'<main id="top">', '<div id="top">', body).replace("</main>", "</div>")
+
+    # The blog's post format (_layouts/blogpost.liquid): the opening animation is the post's
+    # stage, and the summary is a lead paragraph that starts with a bold "TL;DR:".
+    body, n = re.subn(r'<section class="wrap hero-wrap"', '<section class="wrap hero-wrap blog-stage"', body)
+    assert n == 1, "expected one hero section"
+    body, n = re.subn(r'<h2>TL;DR</h2>\s*<p class="lead">', '<p class="lead"><b>TL;DR:</b> ', body)
+    assert n == 1, "expected the TL;DR heading followed by the lead paragraph"
 
     # The page's own top bar (logo, Contents, links) gives way to the blog bar, which every post
     # shares and which lives in the site navbar. The Contents entries are handed over in a

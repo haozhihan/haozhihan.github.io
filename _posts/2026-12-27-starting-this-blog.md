@@ -7,10 +7,23 @@ cover: /assets/img/blog/compute-discover.jpg
 cover_alt: "A sheet of aged paper printed with a table of computed and measured bond lengths lies on a dark ground of thin concentric rings. A large red disc rests on the edge of the sheet."
 logo: /assets/img/blog/compute-discover-logo.svg
 logo_alt: "Compute, discover"
+kicker: "Essay"
+band: "#12151f"
+accent_on_dark: "#ff6f61"
 related_posts: false
 ---
 
-<img src="{{ page.cover | relative_url }}" alt="{{ page.cover_alt | escape }}" style="width: 100%; border-radius: 8px; margin-bottom: 1.5rem">
+<figure class="blog-stage" aria-label="Overview animation">
+  <canvas class="blog-stage-canvas" id="cd-stage" role="img" aria-label="Illustration: the same glowing points form a regular grid that lights up from left to right, then a smooth wavy surface, then a filled disc with thin rings around it, from which a few red points move outwards."></canvas>
+  <div class="blog-stage-steps" role="group" aria-label="Animation steps">
+    <button type="button" class="blog-stage-pause">Pause</button>
+    <button type="button" data-step="0"><i></i>Compute</button>
+    <button type="button" data-step="1"><i></i>Learn</button>
+    <button type="button" data-step="2"><i></i>Discover</button>
+  </div>
+  <p class="blog-stage-note" aria-live="off">Compute. A grid of questions we already know how to ask, answered point by point.</p>
+</figure>
+<script defer src="{{ '/assets/compute-discover/stage.js' | relative_url }}"></script>
 
 **TL;DR:** I'm starting a blog about one loop: compute, learn, discover.
 

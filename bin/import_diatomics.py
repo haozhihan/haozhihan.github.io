@@ -36,7 +36,11 @@ cover: /assets/img/blog/diatomics.jpg
 cover_alt: "Two sets of concentric rings, one on a dark ground and one on blue, each centred on a small dot. A paper ruler runs across the picture through both dots, with a red dot at the midpoint between them."
 logo: /assets/diatomics/logo.svg
 logo_alt: "1 mÅ"
+title_html: "A neural wavefunction, <em>one milliångström</em> from experiment"
+kicker: "Benchmark"
+band: "#0d1017"
 accent: "#e0531f"
+accent_on_dark: "#ff8a5c"
 related_posts: false
 ---
 """
@@ -59,17 +63,25 @@ POSTLUDE = """
 /* 3. Fit into the blog: the site's container already provides the side padding. */
 #diatomics { background: transparent; }
 #diatomics .wrap { max-width: none; padding-left: 0; padding-right: 0; }
-/* The post title right above says the same as the headline in the hero, so the headline is
-   hidden here and the empty strip it leaves at the top of the canvas is cropped. */
+/* Stage (class blog-stage, see _layouts/blogpost.liquid). The blog's masthead carries the title,
+   so the headline inside the hero is not shown and the empty strip it leaves at the top of the
+   canvas is cropped. The animation sits directly on the masthead's dark band instead of in a
+   card: canvas, then the scrubber, then the caption. The hero is widened by its own side padding,
+   so the scrubber lines up with the text. */
 #diatomics .hero .hero-title { display: none; }
+#diatomics .hero { height: 412px; margin: 0 -36px; border-radius: 0; background: none; }
+#diatomics .hero canvas { top: -88px; height: 500px; }
+#diatomics .scrub button { border-color: var(--stage-line); }
+#diatomics .scrub button:hover { border-color: var(--on-dark); color: var(--stage-ink); }
+#diatomics .blog-stage .note { margin-top: 4px; color: var(--stage-muted); }
+#diatomics .blog-stage :focus-visible { outline-color: var(--on-dark); }
+@media (max-width: 760px) {
+  #diatomics .hero { height: 464px; margin: 0 -22px; border-radius: 0; }
+  #diatomics .hero canvas { top: -76px; height: 540px; }
+  #diatomics .blog-stage .note { font-size: 14px; }
+}
 /* The site adds its own copy button to code blocks; the BibTeX entry already has one. */
 #diatomics .code-display-wrapper > button.copy { display: none; }
-#diatomics .hero { height: 412px; }
-#diatomics .hero canvas { top: -88px; height: 500px; }
-@media (max-width: 760px) {
-  #diatomics .hero { height: 464px; }
-  #diatomics .hero canvas { top: -76px; height: 540px; }
-}
 """
 
 
@@ -149,6 +161,10 @@ def main():
     body = re.sub(r'<a class="skip".*?</a>', "", body, flags=re.S)
     body = re.sub(r"<h1>(.*?)</h1>", r'<p class="hero-title">\1</p>', body, flags=re.S)
     body = re.sub(r'<main id="top">', '<div id="top">', body).replace("</main>", "</div>")
+
+    # The blog's post format (_layouts/blogpost.liquid): the opening animation is the post's stage.
+    body, n = re.subn(r'<section aria-label="Overview animation">', '<section class="blog-stage" aria-label="Overview animation">', body)
+    assert n == 1, "expected one hero section"
 
     # The page's own top bar (logo, Contents, links) gives way to the blog bar, which every post
     # shares and which lives in the site navbar. The Contents entries are handed over in a

@@ -206,6 +206,7 @@ include: ["_pages"]
 exclude:
   - al-folio-upgrade-report.md
   - bin/
+  - BLOG_GUIDE.md
   - CONTRIBUTING.md
   - CUSTOMIZE.md
   - Dockerfile
